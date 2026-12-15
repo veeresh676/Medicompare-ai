@@ -2,11 +2,52 @@ import { useState } from "react";
 import Navbar from "../components/Navbar";
 import { API_BASE_URL as API_URL } from "../config";
 import { fetchWithRetry } from "../utils/fetchWithRetry";
+
 function AiChat() {
     const [messages, setMessages] = useState([]);
     const [input, setInput] = useState("");
     const [loading, setLoading] = useState(false);
+    const [location, setLocation] = useState(null);
+    const [locationStatus, setLocationStatus] = useState("not-requested");
 
+    // Request user's location
+    function enableLocation() {
+        if (!navigator.geolocation) {
+            setLocationStatus("unsupported");
+            return;
+        }
+
+        setLocationStatus("loading");
+
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                setLocation({
+                    latitude: position.coords.latitude,
+                    longitude: position.coords.longitude,
+                });
+
+                setLocationStatus("enabled");
+            },
+            (error) => {
+                console.error("Location error:", error);
+
+                if (error.code === 1) {
+                    setLocationStatus("denied");
+                } else if (error.code === 2) {
+                    setLocationStatus("unavailable");
+                } else {
+                    setLocationStatus("timeout");
+                }
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 60000,
+            }
+        );
+    }
+
+    // Send message to AI
     async function sendMessage(event) {
         event.preventDefault();
 
@@ -39,9 +80,14 @@ function AiChat() {
                     },
                     body: JSON.stringify({
                         message: message,
+                        location: location,
                     }),
                 },
-                { retries: 2, timeout: 60000, retryDelay: 3000 }
+                {
+                    retries: 2,
+                    timeout: 60000,
+                    retryDelay: 3000,
+                }
             );
 
             const data = await response.json();
@@ -95,24 +141,13 @@ function AiChat() {
     return (
         <div className="min-h-screen bg-ink-50">
 
-            {/* =====================================================
-                SHARED NAVBAR
-            ===================================================== */}
-
             <Navbar />
-
-
-            {/* =====================================================
-                MAIN CONTENT
-            ===================================================== */}
 
             <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
 
                 <div className="overflow-hidden rounded-3xl border border-ink-200 bg-white shadow-sm">
 
-                    {/* =================================================
-                        HEADER
-                    ================================================= */}
+                    {/* HEADER */}
 
                     <div className="border-b border-ink-200 px-6 py-5">
 
@@ -123,7 +158,6 @@ function AiChat() {
                             </div>
 
                             <div>
-
                                 <h1 className="text-xl font-bold text-ink-900">
                                     MediCompare AI
                                 </h1>
@@ -131,17 +165,13 @@ function AiChat() {
                                 <p className="text-sm text-ink-500">
                                     Your healthcare information assistant
                                 </p>
-
                             </div>
 
                         </div>
 
                     </div>
 
-
-                    {/* =================================================
-                        CHAT AREA
-                    ================================================= */}
+                    {/* CHAT AREA */}
 
                     <div className="min-h-[520px] space-y-5 px-6 py-6">
 
@@ -171,9 +201,7 @@ function AiChat() {
                                         <button
                                             type="button"
                                             onClick={() =>
-                                                setInput(
-                                                    "What is an MRI scan?"
-                                                )
+                                                setInput("What is an MRI scan?")
                                             }
                                             className="rounded-full border border-ink-200 px-4 py-2 text-sm font-semibold text-ink-700 transition hover:border-brand-400 hover:text-brand-600"
                                         >
@@ -183,9 +211,7 @@ function AiChat() {
                                         <button
                                             type="button"
                                             onClick={() =>
-                                                setInput(
-                                                    "When should I see a doctor?"
-                                                )
+                                                setInput("When should I see a doctor?")
                                             }
                                             className="rounded-full border border-ink-200 px-4 py-2 text-sm font-semibold text-ink-700 transition hover:border-brand-400 hover:text-brand-600"
                                         >
@@ -197,9 +223,9 @@ function AiChat() {
                                 </div>
 
                             </div>
-
                         )}
 
+                        {/* CHAT MESSAGES */}
 
                         {messages.map((message, index) => (
 
@@ -230,10 +256,7 @@ function AiChat() {
 
                         ))}
 
-
-                        {/* =================================================
-                            TYPING INDICATOR
-                        ================================================= */}
+                        {/* TYPING INDICATOR */}
 
                         {loading && (
 
@@ -269,12 +292,52 @@ function AiChat() {
 
                     </div>
 
-
-                    {/* =================================================
-                        INPUT AREA
-                    ================================================= */}
+                    {/* INPUT AREA */}
 
                     <div className="border-t border-ink-200 p-5">
+
+                        {/* LOCATION ACCESS */}
+
+                        <div className="mb-4 flex flex-wrap items-center gap-3">
+
+                            <button
+                                type="button"
+                                onClick={enableLocation}
+                                disabled={locationStatus === "loading"}
+                                className="rounded-xl border border-brand-400 px-4 py-2 text-sm font-semibold text-brand-600 transition hover:bg-brand-50 disabled:opacity-50"
+                            >
+                                {locationStatus === "loading"
+                                    ? "Getting location..."
+                                    : locationStatus === "enabled"
+                                        ? "📍 Location enabled"
+                                        : "📍 Enable Location"}
+                            </button>
+
+                            <span className="text-xs text-ink-500">
+
+                                {locationStatus === "not-requested" &&
+                                    "Allow location to find nearby hospitals."}
+
+                                {locationStatus === "enabled" &&
+                                    "Your coordinates are ready for this chat."}
+
+                                {locationStatus === "denied" &&
+                                    "Location permission denied. Allow it in browser settings."}
+
+                                {locationStatus === "unsupported" &&
+                                    "Your browser does not support location access."}
+
+                                {locationStatus === "unavailable" &&
+                                    "Location is currently unavailable."}
+
+                                {locationStatus === "timeout" &&
+                                    "Location request timed out. Please try again."}
+
+                            </span>
+
+                        </div>
+
+                        {/* CHAT FORM */}
 
                         <form
                             onSubmit={sendMessage}
