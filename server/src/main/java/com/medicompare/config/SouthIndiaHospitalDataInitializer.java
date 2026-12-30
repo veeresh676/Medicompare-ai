@@ -108,7 +108,8 @@ public class SouthIndiaHospitalDataInitializer {
                 Map.entry("madurai", new double[]{9.9252, 78.1198}),
                 Map.entry("bengaluru", new double[]{12.9716, 77.5946}),
                 Map.entry("mysuru", new double[]{12.2958, 76.6394}),
-                Map.entry("mangaluru", new double[]{12.9141, 74.8560})
+                Map.entry("mangaluru", new double[]{12.9141, 74.8560}),
+                Map.entry("kalaburagi", new double[]{17.3297, 76.8343})
         );
         Map<String, String> cityState = Map.ofEntries(
                 Map.entry("hyderabad", "Telangana"),
@@ -147,7 +148,8 @@ public class SouthIndiaHospitalDataInitializer {
                 Map.entry("belagavi", "Karnataka"),
                 Map.entry("davangere", "Karnataka"),
                 Map.entry("shivamogga", "Karnataka"),
-                Map.entry("dharwad", "Karnataka")
+                Map.entry("dharwad", "Karnataka"),
+                Map.entry("kalaburagi", "Karnataka")
         );
 
         for (Hospital h : repo.findAll()) {
