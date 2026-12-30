@@ -77,11 +77,12 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         List<String> patterns = new java.util.ArrayList<>(List.of(
-            "http://localhost:*",
-            "http://127.0.0.1:*",
-            "https://*.vercel.app",
-            "https://client-iota-one-53.vercel.app"
-        ));
+        "http://localhost:*",
+        "http://127.0.0.1:*",
+        "https://*.vercel.app",
+        "https://client-iota-one-53.vercel.app",
+        "https://medicompare-ai-1f8df.web.app"
+    ));
         if (frontendUrl != null && !frontendUrl.isBlank() && !patterns.contains(frontendUrl)) {
             patterns.add(frontendUrl);
         }
