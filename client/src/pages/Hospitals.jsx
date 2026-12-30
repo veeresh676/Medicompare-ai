@@ -3,9 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import Navbar from "../components/Navbar";
 import { API_BASE_URL as API_URL } from "../config";
-import {
-    handleHospitalImageError,
-} from "../utils/hospitalImage";
+import { handleHospitalImageError } from "../utils/hospitalImage";
 import { fetchWithRetry } from "../utils/fetchWithRetry";
 import { filterAndSortHospitals } from "../utils/hospitalFilters";
 
@@ -33,8 +31,8 @@ function Hospitals() {
     const [nearbyOnly, setNearbyOnly] = useState(false);
     const [radiusKm, setRadiusKm] = useState(25);
 
-
     function requestUserLocation() {
+
         if (!navigator.geolocation) {
             setLocationError(
                 "Geolocation is not supported by your browser."
@@ -68,13 +66,11 @@ function Hospitals() {
         );
     }
 
-
     // Fetch hospitals once when this page mounts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     useEffect(() => {
         fetchHospitals();
     }, []);
-
 
     async function fetchHospitals(retryCount = 0) {
 
@@ -90,9 +86,7 @@ function Hospitals() {
             );
 
             if (!response.ok) {
-                throw new Error(
-                    "Failed to load hospitals."
-                );
+                throw new Error("Failed to load hospitals.");
             }
 
             const data = await response.json();
@@ -104,12 +98,9 @@ function Hospitals() {
 
             setHospitals(hospitalList);
 
-
             /*
-             * Load the primary uploaded image only for hospitals
-             * that don't already ship an imageUrl in the payload.
-             * This avoids up to ~200 extra requests on every page
-             * load (the main reason the post-login landing felt slow).
+             * Load primary uploaded images only for hospitals
+             * without an imageUrl in the main payload.
              */
             const hospitalsNeedingImages = hospitalList.filter(
                 (hospital) =>
@@ -123,36 +114,22 @@ function Hospitals() {
 
                     try {
 
-                        const imageResponse =
-                            await fetch(
-                                `${API_URL}/api/hospitals/${hospital.id}/images/primary`
-                            );
-
+                        const imageResponse = await fetch(
+                            `${API_URL}/api/hospitals/${hospital.id}/images/primary`
+                        );
 
                         if (
                             imageResponse.status === 204 ||
                             imageResponse.status === 404
                         ) {
-
-                            return [
-                                hospital.id,
-                                null
-                            ];
+                            return [hospital.id, null];
                         }
-
 
                         if (!imageResponse.ok) {
-
-                            return [
-                                hospital.id,
-                                null
-                            ];
+                            return [hospital.id, null];
                         }
 
-
-                        const image =
-                            await imageResponse.json();
-
+                        const image = await imageResponse.json();
 
                         return [
                             hospital.id,
@@ -166,14 +143,10 @@ function Hospitals() {
                             imageError
                         );
 
-                        return [
-                            hospital.id,
-                            null
-                        ];
+                        return [hospital.id, null];
                     }
                 })
             );
-
 
             setHospitalImages(
                 Object.fromEntries(imageEntries)
@@ -186,8 +159,8 @@ function Hospitals() {
                 err
             );
 
-            // fetchWithRetry already retried 2 times internally; this outer retry handles the final fallback
             if (retryCount < 1) {
+
                 await new Promise((resolve) =>
                     setTimeout(resolve, 4000)
                 );
@@ -206,7 +179,6 @@ function Hospitals() {
         }
     }
 
-
     const states = useMemo(() => {
 
         return [
@@ -220,7 +192,6 @@ function Hospitals() {
         );
 
     }, [hospitals]);
-
 
     const cities = useMemo(() => {
 
@@ -306,7 +277,6 @@ function Hospitals() {
 
     }, [hospitals, stateFilter]);
 
-
     const types = useMemo(() => {
 
         return [
@@ -321,8 +291,8 @@ function Hospitals() {
 
     }, [hospitals]);
 
-
     const filteredHospitals = useMemo(() => {
+
         return filterAndSortHospitals(hospitals, {
             search,
             city,
@@ -332,6 +302,7 @@ function Hospitals() {
             radiusKm,
             userLocation,
         });
+
     }, [
         hospitals,
         search,
@@ -343,7 +314,6 @@ function Hospitals() {
         radiusKm
     ]);
 
-
     function clearFilters() {
 
         setSearch("");
@@ -353,7 +323,6 @@ function Hospitals() {
         setNearbyOnly(false);
 
     }
-
 
     function handleLogout() {
 
@@ -373,19 +342,15 @@ function Hospitals() {
 
     }
 
-
     function handleHospitalView(id) {
 
         const selectedHospital = hospitals.find(
             hospital => hospital.id === id
         );
 
-
         if (isAdminPage) {
 
-            navigate(
-                `/admin/hospitals/${id}`
-            );
+            navigate(`/admin/hospitals/${id}`);
 
         } else {
 
@@ -401,15 +366,11 @@ function Hospitals() {
         }
     }
 
-
     function handleHospitalEdit(id) {
 
-        navigate(
-            `/admin/hospitals/${id}/edit`
-        );
+        navigate(`/admin/hospitals/${id}/edit`);
 
     }
-
 
     if (isAdminPage) {
 
@@ -435,9 +396,7 @@ function Hospitals() {
                 handleHospitalEdit={handleHospitalEdit}
             />
         );
-
     }
-
 
     return (
         <UserHospitalsPage
@@ -516,9 +475,7 @@ function UserHospitalsPage({
 
             <Navbar />
 
-
             <main className="mx-auto max-w-7xl px-6 py-10">
-
 
                 {/* PAGE HEADER */}
 
@@ -544,28 +501,25 @@ function UserHospitalsPage({
 
                         </div>
 
-
-<button
-    type="button"
-    onClick={() => {
-        window.location.href = "/compare";
-    }}
-    className="shrink-0 rounded-xl bg-brand-500 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-600"
->
-    Compare Hospitals {"\u2192"}
-</button>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                window.location.href = "/compare";
+                            }}
+                            className="shrink-0 rounded-xl bg-brand-500 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-600"
+                        >
+                            Compare Hospitals {"\u2192"}
+                        </button>
 
                     </div>
 
                 </section>
-
 
                 {/* FILTERS */}
 
                 <section className="mb-6 rounded-3xl border border-ink-200 bg-white p-6 shadow-sm">
 
                     <div className="grid gap-5 lg:grid-cols-[2fr_1fr_1fr_1fr]">
-
 
                         {/* SEARCH */}
 
@@ -583,16 +537,13 @@ function UserHospitalsPage({
                                 type="text"
                                 value={search}
                                 onChange={(event) =>
-                                    setSearch(
-                                        event.target.value
-                                    )
+                                    setSearch(event.target.value)
                                 }
                                 placeholder="Search by hospital, city or address..."
                                 className="h-14 w-full rounded-xl border border-ink-200 bg-white px-4 text-base text-ink-900 outline-none transition placeholder:text-ink-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100"
                             />
 
                         </div>
-
 
                         {/* CITY */}
 
@@ -609,9 +560,7 @@ function UserHospitalsPage({
                                 id="hospital-city"
                                 value={city}
                                 onChange={(event) =>
-                                    setCity(
-                                        event.target.value
-                                    )
+                                    setCity(event.target.value)
                                 }
                                 className="h-14 w-full rounded-xl border border-ink-200 bg-white px-4 text-base text-ink-900 outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100"
                             >
@@ -620,23 +569,18 @@ function UserHospitalsPage({
                                     All cities
                                 </option>
 
-                                {cities.map(
-                                    currentCity => (
-
-                                        <option
-                                            key={currentCity}
-                                            value={currentCity}
-                                        >
-                                            {currentCity}
-                                        </option>
-
-                                    )
-                                )}
+                                {cities.map(currentCity => (
+                                    <option
+                                        key={currentCity}
+                                        value={currentCity}
+                                    >
+                                        {currentCity}
+                                    </option>
+                                ))}
 
                             </select>
 
                         </div>
-
 
                         {/* STATE */}
 
@@ -653,9 +597,7 @@ function UserHospitalsPage({
                                 id="hospital-state"
                                 value={stateFilter}
                                 onChange={(event) => {
-                                    setStateFilter(
-                                        event.target.value
-                                    );
+                                    setStateFilter(event.target.value);
                                     setCity("");
                                 }}
                                 className="h-14 w-full rounded-xl border border-ink-200 bg-white px-4 text-base text-ink-900 outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100"
@@ -665,23 +607,18 @@ function UserHospitalsPage({
                                     All states
                                 </option>
 
-                                {states.map(
-                                    currentState => (
-
-                                        <option
-                                            key={currentState}
-                                            value={currentState}
-                                        >
-                                            {currentState}
-                                        </option>
-
-                                    )
-                                )}
+                                {states.map(currentState => (
+                                    <option
+                                        key={currentState}
+                                        value={currentState}
+                                    >
+                                        {currentState}
+                                    </option>
+                                ))}
 
                             </select>
 
                         </div>
-
 
                         {/* TYPE */}
 
@@ -698,9 +635,7 @@ function UserHospitalsPage({
                                 id="hospital-type"
                                 value={hospitalType}
                                 onChange={(event) =>
-                                    setHospitalType(
-                                        event.target.value
-                                    )
+                                    setHospitalType(event.target.value)
                                 }
                                 className="h-14 w-full rounded-xl border border-ink-200 bg-white px-4 text-base text-ink-900 outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100"
                             >
@@ -709,26 +644,20 @@ function UserHospitalsPage({
                                     All types
                                 </option>
 
-                                {types.map(
-                                    type => (
-
-                                        <option
-                                            key={type}
-                                            value={type}
-                                        >
-                                            {type}
-                                        </option>
-
-                                    )
-                                )}
+                                {types.map(type => (
+                                    <option
+                                        key={type}
+                                        value={type}
+                                    >
+                                        {type}
+                                    </option>
+                                ))}
 
                             </select>
 
                         </div>
 
-
                     </div>
-
 
                     {/* LOCATION / NEARBY ROW */}
 
@@ -736,82 +665,84 @@ function UserHospitalsPage({
 
                         <div className="flex flex-wrap items-center gap-3">
 
-                          <button
-    type="button"
-    onClick={requestUserLocation}
-    disabled={locationLoading}
-    className="rounded-xl bg-ink-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-500 disabled:cursor-not-allowed disabled:opacity-60"
->
-    {locationLoading
-        ? "Finding you..."
-        : userLocation
-            ? (
-                <>
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="18"
-                        height="18"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="inline-block mr-2 align-middle"
-                        aria-hidden="true"
-                    >
-                        <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-                        <circle cx="12" cy="10" r="2.5" />
-                    </svg>
-                    Location enabled - refresh
-                </>
-            )
-            : (
-                <>
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="18"
-                        height="18"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="inline-block mr-2 align-middle"
-                        aria-hidden="true"
-                    >
-                        <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-                        <circle cx="12" cy="10" r="2.5" />
-                    </svg>
-                    Use my location
-                </>
-            )}
-</button>
+                            <button
+                                type="button"
+                                onClick={requestUserLocation}
+                                disabled={locationLoading}
+                                className="rounded-xl bg-ink-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-500 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+
+                                {locationLoading
+                                    ? "Finding you..."
+                                    : userLocation
+                                        ? (
+                                            <>
+                                                <svg
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    width="18"
+                                                    height="18"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    strokeWidth="2"
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    className="inline-block mr-2 align-middle"
+                                                    aria-hidden="true"
+                                                >
+                                                    <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                                                    <circle cx="12" cy="10" r="2.5" />
+                                                </svg>
+                                                Location enabled - refresh
+                                            </>
+                                        )
+                                        : (
+                                            <>
+                                                <svg
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    width="18"
+                                                    height="18"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    strokeWidth="2"
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    className="inline-block mr-2 align-middle"
+                                                    aria-hidden="true"
+                                                >
+                                                    <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                                                    <circle cx="12" cy="10" r="2.5" />
+                                                </svg>
+                                                Use my location
+                                            </>
+                                        )}
+
+                            </button>
 
                             {userLocation && (
                                 <label className="flex items-center gap-2 text-sm font-medium text-ink-700">
+
                                     <input
                                         type="checkbox"
                                         checked={nearbyOnly}
                                         onChange={(event) =>
-                                            setNearbyOnly(
-                                                event.target.checked
-                                            )
+                                            setNearbyOnly(event.target.checked)
                                         }
                                         className="h-4 w-4 accent-brand-500"
                                     />
+
                                     Nearby only
+
                                 </label>
                             )}
 
                             {userLocation && nearbyOnly && (
+
                                 <select
                                     value={radiusKm}
                                     onChange={(event) =>
-                                        setRadiusKm(
-                                            Number(event.target.value)
-                                        )
+                                        setRadiusKm(Number(event.target.value))
                                     }
                                     className="rounded-xl border border-ink-200 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500"
                                 >
@@ -821,6 +752,7 @@ function UserHospitalsPage({
                                     <option value={100}>Within 100 km</option>
                                     <option value={300}>Within 300 km</option>
                                 </select>
+
                             )}
 
                             <button
@@ -841,23 +773,28 @@ function UserHospitalsPage({
                         </div>
 
                         {locationError ? (
+
                             <p className="text-xs font-medium text-red-600">
                                 {locationError}
                             </p>
+
                         ) : userLocation ? (
+
                             <p className="text-xs font-medium text-green-700">
                                 Showing nearest hospitals first, with distance badges.
                             </p>
+
                         ) : (
+
                             <p className="text-xs text-ink-500">
                                 Allow location access to find hospitals near you across AP, Telangana, TN & Karnataka.
                             </p>
+
                         )}
 
                     </div>
 
                 </section>
-
 
                 {/* RESULTS */}
 
@@ -879,16 +816,13 @@ function UserHospitalsPage({
 
                     </div>
 
-
                     {/* ERROR */}
 
                     {error && (
 
                         <div className="mb-6 flex items-center justify-between rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
 
-                            <span>
-                                {error}
-                            </span>
+                            <span>{error}</span>
 
                             <button
                                 type="button"
@@ -901,7 +835,6 @@ function UserHospitalsPage({
                         </div>
 
                     )}
-
 
                     {/* LOADING */}
 
@@ -918,7 +851,6 @@ function UserHospitalsPage({
                         </div>
 
                     )}
-
 
                     {/* NO RESULTS */}
 
@@ -953,7 +885,6 @@ function UserHospitalsPage({
 
                         )}
 
-
                     {/* HOSPITAL CARDS */}
 
                     {!loading &&
@@ -961,29 +892,23 @@ function UserHospitalsPage({
 
                             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
 
-                                {filteredHospitals.map(
-                                    hospital => (
+                                {filteredHospitals.map(hospital => (
 
-                                        <UserHospitalCard
-                                            key={hospital.id}
-                                            hospital={hospital}
-                                            primaryImage={
-                                                hospitalImages[
-                                                    hospital.id
-                                                ]
-                                            }
-                                            distanceKm={
-                                                hospital._distanceKm ?? null
-                                            }
-                                            onView={() =>
-                                                handleHospitalView(
-                                                    hospital.id
-                                                )
-                                            }
-                                        />
+                                    <UserHospitalCard
+                                        key={hospital.id}
+                                        hospital={hospital}
+                                        primaryImage={
+                                            hospitalImages[hospital.id]
+                                        }
+                                        distanceKm={
+                                            hospital._distanceKm ?? null
+                                        }
+                                        onView={() =>
+                                            handleHospitalView(hospital.id)
+                                        }
+                                    />
 
-                                    )
-                                )}
+                                ))}
 
                             </div>
 
@@ -1011,24 +936,11 @@ function UserHospitalCard({
     onView
 }) {
 
-    /*
-     * Uploaded primary image takes priority.
-     * Existing hospital.imageUrl is fallback.
-     */
     const rawImageUrl =
         primaryImage ||
         hospital.imageUrl ||
         null;
 
-
-    /*
-     * Backend stores uploaded image paths such as:
-     *
-     * /uploads/hospitals/example.png
-     *
-     * The browser must request them from port 8080,
-     * not from the React/Vite port 5173.
-     */
     const imageUrl =
         rawImageUrl
             ? rawImageUrl.startsWith("http")
@@ -1036,6 +948,12 @@ function UserHospitalCard({
                 : `${API_URL}${rawImageUrl}`
             : null;
 
+    // Format hospital phone number for direct calling.
+    const phoneNumber = hospital.phoneNumber
+        ? String(hospital.phoneNumber)
+        : "";
+
+    const dialNumber = phoneNumber.replace(/[^\d+]/g, "");
 
     return (
 
@@ -1052,10 +970,7 @@ function UserHospitalCard({
 
                     <img
                         src={imageUrl}
-                        alt={
-                            hospital.name ||
-                            "Hospital"
-                        }
+                        alt={hospital.name || "Hospital"}
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                         loading="lazy"
                         referrerPolicy="no-referrer"
@@ -1069,25 +984,20 @@ function UserHospitalCard({
 
                 ) : null}
 
-
                 <div
                     data-image-fallback
                     className={`${
-                        imageUrl
-                            ? "hidden"
-                            : ""
+                        imageUrl ? "hidden" : ""
                     } flex h-full items-center justify-center text-5xl`}
                 >
                     Hospital
                 </div>
 
-
                 {/* GRADIENT OVERLAY */}
 
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-black/0 to-black/0" />
 
-
-                {/* TYPE BADGE overlaid on image */}
+                {/* TYPE BADGE */}
 
                 {hospital.hospitalType && (
 
@@ -1097,33 +1007,37 @@ function UserHospitalCard({
 
                 )}
 
-
-                {/* RATING PILL overlaid on image */}
+                {/* RATING */}
 
                 {hospital.rating != null && (
 
                     <div className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-ink-800 shadow-sm backdrop-blur-sm">
+
                         <span className="text-amber-500">
                             Rating:
                         </span>
+
                         {hospital.rating}
+
                     </div>
 
                 )}
 
-
-                {/* DISTANCE BADGE */}
+                {/* DISTANCE */}
 
                 {distanceKm != null && (
+
                     <div className="absolute bottom-3 right-3 rounded-full bg-ink-900/90 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm backdrop-blur-sm">
+
                         {distanceKm < 1
                             ? `${Math.round(distanceKm * 1000)} m away`
                             : `${distanceKm.toFixed(1)} km away`}
+
                     </div>
+
                 )}
 
-
-                {/* NAME overlaid at bottom of image */}
+                {/* HOSPITAL NAME */}
 
                 <div className="absolute inset-x-0 bottom-0 p-4">
 
@@ -1134,7 +1048,6 @@ function UserHospitalCard({
                     {hospital.city && (
 
                         <p className="mt-0.5 flex items-center gap-1 text-xs font-medium text-white/90 drop-shadow-sm">
-                            
                             {hospital.city}
                             {hospital.state
                                 ? `, ${hospital.state}`
@@ -1146,7 +1059,6 @@ function UserHospitalCard({
                 </div>
 
             </div>
-
 
             {/* CONTENT */}
 
@@ -1166,35 +1078,43 @@ function UserHospitalCard({
 
                     <Info
                         label="Phone"
-                        value={hospital.phoneNumber}
+                        value={phoneNumber || "Not available"}
                     />
 
                 </div>
 
-<div className="mt-4 rounded-xl bg-ink-50 px-3.5 py-2.5">
+                {/* CONSULTATION FEE */}
 
-    <div className="flex items-center justify-between gap-2">
+                <div className="mt-4 rounded-xl bg-ink-50 px-3.5 py-2.5">
 
-        <span className="text-xs font-medium text-ink-500">
-            Consultation fee
-        </span>
+                    <div className="flex items-center justify-between gap-2">
 
-        <span className="text-sm font-bold text-ink-900">
-            {hospital.consultationFee != null
-                ? `₹${Number(hospital.consultationFee).toLocaleString("en-IN")}`
-                : "Not specified"}
-        </span>
+                        <span className="text-xs font-medium text-ink-500">
+                            Consultation fee
+                        </span>
 
-    </div>
+                        <span className="text-sm font-bold text-ink-900">
 
-    {hospital.feeAutoPriced === true && hospital.consultationFee != null && (
-        <p className="mt-1 text-xs text-amber-700">
-            Estimated fee · Confirm with hospital
-        </p>
-    )}
+                            {hospital.consultationFee != null
+                                ? `₹${Number(hospital.consultationFee).toLocaleString("en-IN")}`
+                                : "Not specified"}
 
-</div>
+                        </span>
 
+                    </div>
+
+                    {hospital.feeAutoPriced === true &&
+                        hospital.consultationFee != null && (
+
+                            <p className="mt-1 text-xs text-amber-700">
+                                Estimated fee · Confirm with hospital
+                            </p>
+
+                        )}
+
+                </div>
+
+                {/* DESCRIPTION */}
 
                 {hospital.description && (
 
@@ -1204,8 +1124,23 @@ function UserHospitalCard({
 
                 )}
 
+                {/* ACTION BUTTONS */}
 
-                <div className="mt-auto pt-5">
+                <div className="mt-auto flex flex-col gap-3 pt-5">
+
+                    {dialNumber && (
+
+                        <a
+                            href={`tel:${dialNumber}`}
+                            onClick={(event) => event.stopPropagation()}
+                            className="flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-green-700 active:scale-[0.99]"
+                            aria-label={`Call ${hospital.name}`}
+                        >
+                            <span aria-hidden="true">📞</span>
+                            Call Hospital
+                        </a>
+
+                    )}
 
                     <button
                         type="button"
@@ -1258,7 +1193,6 @@ function AdminHospitalsPage({
 
         <div className="min-h-screen bg-ink-50 text-ink-900">
 
-
             {/* ADMIN HEADER */}
 
             <header className="sticky top-0 z-40 border-b border-ink-200/70 bg-ink-50/90 backdrop-blur-xl">
@@ -1267,9 +1201,7 @@ function AdminHospitalsPage({
 
                     <button
                         type="button"
-                        onClick={() =>
-                            navigate("/admin")
-                        }
+                        onClick={() => navigate("/admin")}
                         className="flex items-center gap-3"
                     >
 
@@ -1291,14 +1223,12 @@ function AdminHospitalsPage({
 
                     </button>
 
-
                     <div className="flex items-center gap-4">
 
                         <div className="hidden text-right sm:block">
 
                             <p className="text-sm font-semibold text-ink-900">
-                                {localStorage.getItem("name") ||
-                                    "Admin"}
+                                {localStorage.getItem("name") || "Admin"}
                             </p>
 
                             <p className="text-xs text-ink-500">
@@ -1307,11 +1237,9 @@ function AdminHospitalsPage({
 
                         </div>
 
-
                         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-ink-900 text-sm font-semibold text-white">
                             A
                         </div>
-
 
                         <button
                             type="button"
@@ -1326,7 +1254,6 @@ function AdminHospitalsPage({
                 </div>
 
             </header>
-
 
             {/* ADMIN MAIN */}
 
@@ -1351,21 +1278,15 @@ function AdminHospitalsPage({
 
                     </div>
 
-
                     <button
                         type="button"
-                        onClick={() =>
-                            navigate(
-                                "/admin/hospitals/add"
-                            )
-                        }
+                        onClick={() => navigate("/admin/hospitals/add")}
                         className="rounded-xl bg-brand-500 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-600 active:scale-[0.98]"
                     >
                         + Add Hospital
                     </button>
 
                 </div>
-
 
                 {/* ADMIN FILTERS */}
 
@@ -1383,16 +1304,13 @@ function AdminHospitalsPage({
                                 type="text"
                                 value={search}
                                 onChange={(event) =>
-                                    setSearch(
-                                        event.target.value
-                                    )
+                                    setSearch(event.target.value)
                                 }
                                 placeholder="Search hospitals..."
                                 className="h-12 w-full rounded-xl border border-ink-200 px-4 text-sm outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100"
                             />
 
                         </div>
-
 
                         <div>
 
@@ -1403,9 +1321,7 @@ function AdminHospitalsPage({
                             <select
                                 value={city}
                                 onChange={(event) =>
-                                    setCity(
-                                        event.target.value
-                                    )
+                                    setCity(event.target.value)
                                 }
                                 className="h-12 w-full rounded-xl border border-ink-200 bg-white px-4 text-sm outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100"
                             >
@@ -1414,23 +1330,18 @@ function AdminHospitalsPage({
                                     All cities
                                 </option>
 
-                                {cities.map(
-                                    currentCity => (
-
-                                        <option
-                                            key={currentCity}
-                                            value={currentCity}
-                                        >
-                                            {currentCity}
-                                        </option>
-
-                                    )
-                                )}
+                                {cities.map(currentCity => (
+                                    <option
+                                        key={currentCity}
+                                        value={currentCity}
+                                    >
+                                        {currentCity}
+                                    </option>
+                                ))}
 
                             </select>
 
                         </div>
-
 
                         <div>
 
@@ -1441,9 +1352,7 @@ function AdminHospitalsPage({
                             <select
                                 value={hospitalType}
                                 onChange={(event) =>
-                                    setHospitalType(
-                                        event.target.value
-                                    )
+                                    setHospitalType(event.target.value)
                                 }
                                 className="h-12 w-full rounded-xl border border-ink-200 bg-white px-4 text-sm outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100"
                             >
@@ -1452,23 +1361,18 @@ function AdminHospitalsPage({
                                     All types
                                 </option>
 
-                                {types.map(
-                                    type => (
-
-                                        <option
-                                            key={type}
-                                            value={type}
-                                        >
-                                            {type}
-                                        </option>
-
-                                    )
-                                )}
+                                {types.map(type => (
+                                    <option
+                                        key={type}
+                                        value={type}
+                                    >
+                                        {type}
+                                    </option>
+                                ))}
 
                             </select>
 
                         </div>
-
 
                         <button
                             type="button"
@@ -1482,16 +1386,13 @@ function AdminHospitalsPage({
 
                 </div>
 
-
                 {/* ERROR */}
 
                 {error && (
 
                     <div className="mb-6 flex items-center justify-between rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
 
-                        <span>
-                            {error}
-                        </span>
+                        <span>{error}</span>
 
                         <button
                             type="button"
@@ -1504,7 +1405,6 @@ function AdminHospitalsPage({
                     </div>
 
                 )}
-
 
                 {/* LOADING */}
 
@@ -1521,7 +1421,6 @@ function AdminHospitalsPage({
                     </div>
 
                 )}
-
 
                 {/* EMPTY */}
 
@@ -1546,11 +1445,7 @@ function AdminHospitalsPage({
 
                             <button
                                 type="button"
-                                onClick={() =>
-                                    navigate(
-                                        "/admin/hospitals/add"
-                                    )
-                                }
+                                onClick={() => navigate("/admin/hospitals/add")}
                                 className="mt-6 rounded-xl bg-brand-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-600"
                             >
                                 + Add Hospital
@@ -1560,7 +1455,6 @@ function AdminHospitalsPage({
 
                     )}
 
-
                 {/* ADMIN HOSPITAL LIST */}
 
                 {!loading &&
@@ -1568,31 +1462,23 @@ function AdminHospitalsPage({
 
                         <div className="space-y-5">
 
-                            {filteredHospitals.map(
-                                hospital => (
+                            {filteredHospitals.map(hospital => (
 
-                                    <AdminHospitalCard
-                                        key={hospital.id}
-                                        hospital={hospital}
-                                        primaryImage={
-                                            hospitalImages[
-                                                hospital.id
-                                            ]
-                                        }
-                                        onView={() =>
-                                            handleHospitalView(
-                                                hospital.id
-                                            )
-                                        }
-                                        onEdit={() =>
-                                            handleHospitalEdit(
-                                                hospital.id
-                                            )
-                                        }
-                                    />
+                                <AdminHospitalCard
+                                    key={hospital.id}
+                                    hospital={hospital}
+                                    primaryImage={
+                                        hospitalImages[hospital.id]
+                                    }
+                                    onView={() =>
+                                        handleHospitalView(hospital.id)
+                                    }
+                                    onEdit={() =>
+                                        handleHospitalEdit(hospital.id)
+                                    }
+                                />
 
-                                )
-                            )}
+                            ))}
 
                         </div>
 
@@ -1623,7 +1509,6 @@ function AdminHospitalCard({
         hospital.imageUrl ||
         null;
 
-
     const imageUrl =
         rawImageUrl
             ? rawImageUrl.startsWith("http")
@@ -1631,13 +1516,11 @@ function AdminHospitalCard({
                 : `${API_URL}${rawImageUrl}`
             : null;
 
-
     return (
 
         <article className="overflow-hidden rounded-3xl border border-ink-200 bg-white shadow-sm transition hover:border-ink-300 hover:shadow-md">
 
             <div className="flex flex-col lg:flex-row">
-
 
                 {/* IMAGE */}
 
@@ -1647,10 +1530,7 @@ function AdminHospitalCard({
 
                         <img
                             src={imageUrl}
-                            alt={
-                                hospital.name ||
-                                "Hospital"
-                            }
+                            alt={hospital.name || "Hospital"}
                             className="h-full min-h-56 w-full object-cover"
                             loading="lazy"
                             referrerPolicy="no-referrer"
@@ -1664,13 +1544,10 @@ function AdminHospitalCard({
 
                     ) : null}
 
-
                     <div
                         data-image-fallback
                         className={`${
-                            imageUrl
-                                ? "hidden"
-                                : ""
+                            imageUrl ? "hidden" : ""
                         } flex h-full min-h-56 items-center justify-center text-5xl`}
                     >
                         Hospital
@@ -1678,13 +1555,11 @@ function AdminHospitalCard({
 
                 </div>
 
-
                 {/* CONTENT */}
 
                 <div className="min-w-0 flex-1 p-7">
 
                     <div className="flex flex-col justify-between gap-6 sm:flex-row">
-
 
                         <div className="min-w-0">
 
@@ -1703,7 +1578,6 @@ function AdminHospitalCard({
                                 )}
 
                             </div>
-
 
                             <div className="mt-5 grid gap-3 text-sm text-ink-600 sm:grid-cols-2">
 
@@ -1728,37 +1602,28 @@ function AdminHospitalCard({
                                 />
 
                                 <Info
-    label={
-        hospital.feeAutoPriced === true
-            ? "Estimated consultation fee"
-            : "Consultation"
-    }
-    value={
-        hospital.consultationFee != null
-            ? `₹${Number(hospital.consultationFee).toLocaleString("en-IN")}`
-            : "Not specified"
-    }
-/>
-                                
-                                
-                                
-                                
-                                
-                                                                    
-                                
+                                    label={
+                                        hospital.feeAutoPriced === true
+                                            ? "Estimated consultation fee"
+                                            : "Consultation"
+                                    }
+                                    value={
+                                        hospital.consultationFee != null
+                                            ? `₹${Number(hospital.consultationFee).toLocaleString("en-IN")}`
+                                            : "Not specified"
+                                    }
+                                />
 
                                 <Info
                                     label="Rating"
                                     value={
-                                        hospital.rating !=
-                                        null
+                                        hospital.rating != null
                                             ? `Rating: ${hospital.rating}`
                                             : "Not rated"
                                     }
                                 />
 
                             </div>
-
 
                             {hospital.description && (
 
@@ -1769,7 +1634,6 @@ function AdminHospitalCard({
                             )}
 
                         </div>
-
 
                         <div className="flex shrink-0 gap-3 sm:flex-col">
 
