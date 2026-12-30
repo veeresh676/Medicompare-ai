@@ -9,7 +9,7 @@
  *    "localhost:8080" from a real browser.
  */
 
-const PRODUCTION_API_URL = "https://medicompare-ai.onrender.com";
+const PRODUCTION_API_URL = "https://medicompare-ai-xk5u.onrender.com";
 const LOCAL_API_URL = "http://localhost:8080";
 
 function resolveDefaultApiUrl() {
